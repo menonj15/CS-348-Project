@@ -1,0 +1,33 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #222; background: #f6f7f9; }
+nav { background: #b3261e; padding: 12px 24px; }
+nav a { color: #fff; margin-right: 20px; text-decoration: none; font-weight: 600; }
+main { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin: 12px 0; font-size: 0.92em; }
+th, td { padding: 6px 8px; border-bottom: 1px solid #e3e6ea; text-align: left; vertical-align: middle; }
+th { background: #eef1f5; }
+label { display: block; margin: 8px 0; font-weight: 600; font-size: 0.9em; }
+label.check { font-weight: 400; }
+input:not([type=checkbox]), select { display: block; padding: 6px; margin-top: 4px; min-width: 200px; }
+input[type=number] { min-width: 70px; width: 80px; display: inline-block; }
+.filters { background: #fff; padding: 12px 16px; border-radius: 6px; }
+.filters fieldset { border: 1px solid #e3e6ea; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; }
+.statgrid { display: flex; gap: 14px; flex-wrap: wrap; }
+.submitrow { display: flex; gap: 16px; align-items: flex-end; }
+.btn, button { background: #b3261e; color: #fff; border: 0; padding: 8px 14px; border-radius: 4px; cursor: pointer; text-decoration: none; }
+.btn.secondary { background: #1f3a5f; }
+button.danger { background: #7a1612; }
+.actions { display: flex; gap: 10px; align-items: center; }
+.actions form { margin: 0; }
+.inline { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+.error { color: #b3261e; font-weight: 600; }
+.hint { color: #666; font-size: 0.9em; margin: 4px 0; }
+.sprite { width: 48px; height: 48px; image-rendering: pixelated; }
+.tag { display: inline-block; background: #eef1f5; border-radius: 10px; padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 0.85em; }
+.moves { max-width: 320px; font-size: 0.85em; }
+.movebox { columns: 3; background: #fff; padding: 8px 12px; max-height: 360px; overflow-y: auto; }
+.movebox label { break-inside: avoid; margin: 3px 0; }
+.stats { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+.stats div { background: #fff; padding: 12px 18px; border-radius: 6px; flex: 1; min-width: 130px; }
+.stats b { display: block; font-size: 1.6em; }
+.stats b.small { font-size: 1.05em; padding: 6px 0; }
+.stats span { color: #666; font-size: 0.85em; }

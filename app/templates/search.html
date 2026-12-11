@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search Pokémon</h1>
+<form method="get" class="filters">
+  <fieldset>
+    <legend>Pokémon</legend>
+    <label>Name <input name="name" value="{{ f.name }}" placeholder="e.g. char"></label>
+    <label>Type
+      <select name="type_a"><option value="">Any</option>
+        {% for t in types %}<option value="{{ t.type_id }}" {{ "selected" if f.type_a == t.type_id|string }}>{{ t.name }}</option>{% endfor %}
+      </select></label>
+    <label>and second type
+      <select name="type_b"><option value="">Any</option>
+        {% for t in types %}<option value="{{ t.type_id }}" {{ "selected" if f.type_b == t.type_id|string }}>{{ t.name }}</option>{% endfor %}
+      </select></label>
+    <label>Ability
+      <select name="ability_id"><option value="">Any</option>
+        {% for a in abilities %}<option value="{{ a.ability_id }}" {{ "selected" if f.ability_id == a.ability_id|string }}>{{ a.name }}</option>{% endfor %}
+      </select></label>
+    <label class="check"><input type="checkbox" name="has_build" value="1" {{ "checked" if f.has_build }}> Only Pokémon I have saved builds for</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Minimum base stats</legend>
+    <div class="statgrid">
+      {% for s in stat_keys %}
+      <label>{{ s|replace("_", " ")|upper }} <input type="number" min="0" max="255" name="min_{{ s }}" value="{{ f['min_' + s] }}"></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Moves it can learn</legend>
+    <label>Knows move <input name="move1" list="move-list" value="{{ f.move1 }}" placeholder="type to search"></label>
+    <label>and move <input name="move2" list="move-list" value="{{ f.move2 }}" placeholder="optional"></label>
+    <datalist id="move-list">{% for m in move_names %}<option value="{{ m.name }}">{% endfor %}</datalist>
+    <p class="hint">Or find <b>one move</b> that matches all of these:</p>
+    <label>Move type
+      <select name="move_type"><option value="">Any</option>
+        {% for t in types %}<option value="{{ t.type_id }}" {{ "selected" if f.move_type == t.type_id|string }}>{{ t.name }}</option>{% endfor %}
+      </select></label>
+    <label>Category
+      <select name="move_category"><option value="">Any</option>
+        {% for c in categories %}<option value="{{ c.damage_class }}" {{ "selected" if f.move_category == c.damage_class }}>{{ c.damage_class }}</option>{% endfor %}
+      </select></label>
+    <label>Power from <input type="number" name="min_power" min="0" value="{{ f.min_power }}"> to <input type="number" name="max_power" min="0" value="{{ f.max_power }}"></label>
+    <label>Min priority <input type="number" name="min_priority" min="-7" max="5" value="{{ f.min_priority }}"></label>
+    <label class="check"><input type="checkbox" name="stab" value="1" {{ "checked" if f.stab }}> STAB only (move type matches one of the Pokémon's types)</label>
+  </fieldset>
+
+  <div class="submitrow">
+    <label>Sort by
+      <select name="sort">
+        {% for key, label in [("name","Name"),("bst","Base stat total"),("speed","Speed"),("attack","Attack"),("sp_atk","Sp. Atk"),("hp","HP"),("id","Dex id")] %}
+        <option value="{{ key }}" {{ "selected" if f.sort == key }}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <button class="btn">Search</button>
+    <a href="/search">Reset</a>
+  </div>
+</form>
+
+<div class="stats">
+  <div><b>{{ stats.n }}</b><span>Matches</span></div>
+  <div><b>{{ "%.0f"|format(stats.avg_bst) if stats.avg_bst is not none else "-" }}</b><span>Avg base stat total</span></div>
+  <div><b>{{ "%.0f"|format(stats.avg_speed) if stats.avg_speed is not none else "-" }}</b><span>Avg speed</span></div>
+  <div><b>{{ "%.0f"|format(stats.avg_offense) if stats.avg_offense is not none else "-" }}</b><span>Avg best attacking stat</span></div>
+  <div><b>{{ stats.total_builds }}</b><span>Saved builds among matches</span></div>
+  <div><b class="small">{% for t in top_types %}{{ t.name }} ({{ t.c }}){{ ", " if not loop.last }}{% else %}-{% endfor %}</b><span>Most common types</span></div>
+</div>
+{% if stats.n > max_results %}<p class="hint">Showing the first {{ max_results }} of {{ stats.n }}. Add filters to narrow it down.</p>{% endif %}
+
+<table>
+  <tr><th></th><th>Pokémon</th><th>Types</th><th>Abilities</th><th>HP</th><th>Atk</th><th>Def</th><th>SpA</th><th>SpD</th><th>Spe</th><th>BST</th><th>Builds</th>
+      {% if show_moves %}<th>Matching moves</th>{% endif %}<th></th></tr>
+  {% for p in rows %}
+  <tr>
+    <td><img class="sprite" loading="lazy" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ p.pokemon_id }}.png" onerror="this.style.display='none'"></td>
+    <td>{{ p.name }}</td>
+    <td>{% for t in type_map.get(p.pokemon_id, []) %}<span class="tag">{{ t }}</span>{% endfor %}</td>
+    <td>{{ ability_map.get(p.pokemon_id, [])|join(", ") }}</td>
+    <td>{{ p.hp }}</td><td>{{ p.attack }}</td><td>{{ p.defense }}</td><td>{{ p.sp_atk }}</td><td>{{ p.sp_def }}</td><td>{{ p.speed }}</td><td><b>{{ p.bst }}</b></td><td>{{ build_map.get(p.pokemon_id, 0) }}</td>
+    {% if show_moves %}<td class="moves">{% for m in move_map.get(p.pokemon_id, []) %}{{ m.name }} <small>({{ m.type }}, {{ m.power if m.power is not none else "-" }}{{ ", +" ~ m.priority if m.priority > 0 }})</small>{{ "; " if not loop.last }}{% endfor %}</td>{% endif %}
+    <td><a href="/builds/new?pokemon_id={{ p.pokemon_id }}">Save build</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="14">No Pokémon match these filters.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

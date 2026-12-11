@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "Edit" if build and build.build_id else "New" }} build</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<!-- Step 1: choose the Pokémon (reloads the page so abilities and moves match it) -->
+<form method="get" class="inline">
+  <label>Pokémon
+    <select name="pokemon_id">
+      <option value="">Choose…</option>
+      {% for p in pokemon_list %}<option value="{{ p.pokemon_id }}" {{ "selected" if pokemon_id == p.pokemon_id }}>{{ p.name }}</option>{% endfor %}
+    </select></label>
+  <button class="btn secondary">{{ "Change Pokémon" if pokemon_id else "Choose" }}</button>
+</form>
+
+{% if pokemon_id %}
+<form method="post">
+  <input type="hidden" name="pokemon_id" value="{{ pokemon_id }}">
+  <label>Nickname <input name="nickname" required value="{{ build.nickname if build else '' }}"></label>
+  <label>Ability
+    <select name="ability_id" required>
+      {% for a in abilities %}<option value="{{ a.ability_id }}" {{ "selected" if ability_id == a.ability_id }}>{{ a.name }}{{ " (hidden)" if a.is_hidden }}</option>{% endfor %}
+    </select></label>
+
+  <h3>Moves (choose up to {{ max_moves }})</h3>
+  <div class="movebox">
+    {% for m in moves %}
+    <label class="check"><input type="checkbox" name="move_id" value="{{ m.move_id }}" {{ "checked" if m.move_id in selected_moves }}>
+      {{ m.name }} <small>{{ m.type }} · {{ m.damage_class }} · {{ m.power if m.power is not none else "-" }}</small></label>
+    {% endfor %}
+  </div>
+  <label>Notes <input name="notes" value="{{ build.notes if build else '' }}"></label>
+  <button class="btn">Save</button> <a href="/builds">Cancel</a>
+</form>
+{% else %}
+<p class="hint">Pick a Pokémon first; the ability and move lists are loaded from the database for that Pokémon.</p>
+{% endif %}
+{% endblock %}

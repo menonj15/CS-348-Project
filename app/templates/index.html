@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pokédex Combo Finder</h1>
+<p>Search {{ counts.pokemon }} Pokémon, {{ counts.moves }} moves and {{ counts.abilities }} abilities (Scarlet/Violet)
+   for interesting move + ability combos, then save your favourites as builds.</p>
+<ul>
+  <li><a href="/search">Search Pokémon</a>: filter by name, type, stats, ability and moves</li>
+  <li><a href="/builds">My builds</a> ({{ counts.builds }} saved): add, edit and delete</li>
+</ul>
+<h3>Try these</h3>
+<ul>
+  {% if tech_id %}<li><a href="/search?ability_id={{ tech_id }}&min_power=1&max_power=60&stab=1&sort=bst">Technician + a STAB move of power ≤ 60</a></li>{% endif %}
+  <li><a href="/search?move1=Swords+Dance&move2=Close+Combat&sort=speed">Learns both Swords Dance and Close Combat</a></li>
+  <li><a href="/search?min_priority=1&stab=1&move_category=Physical&min_attack=120&sort=attack">Strong attackers with a physical STAB priority move</a></li>
+</ul>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My builds</h1>
+<p><a class="btn" href="/builds/new">+ New build</a></p>
+<table>
+  <tr><th></th><th>Nickname</th><th>Pokémon</th><th>Ability</th><th>Moves</th><th>Notes</th><th></th></tr>
+  {% for b in builds %}
+  <tr>
+    <td><img class="sprite" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ b.pokemon_id }}.png" onerror="this.style.display='none'"></td>
+    <td>{{ b.nickname }}</td><td>{{ b.pokemon }}</td><td>{{ b.ability }}</td>
+    <td>{% for m in move_map.get(b.build_id, []) %}<span class="tag">{{ m.name }}</span>{% else %}-{% endfor %}</td>
+    <td>{{ b.notes }}</td>
+    <td class="actions">
+      <a href="/builds/{{ b.build_id }}/edit">Edit</a>
+      <form method="post" action="/builds/{{ b.build_id }}/delete" onsubmit="return confirm('Delete this build?');">
+        <button class="danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No builds yet. Add one, or use “Save build” on a <a href="/search">search result</a>.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
